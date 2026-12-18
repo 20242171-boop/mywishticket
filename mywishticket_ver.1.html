@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>소원나무 · 보고싶은 작품 매달기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#111315;
+  --navy:#030816;
+  --paper:#F2EFE9;
+  --mint:#86D6AB;
+  --cocoa:#703F3A;
+  --coral:#FF5A52;
+  --yellow:#FFE96B;
+  --blue:#9BB3FF;
+  --pink:#FFB3D9;
+  --lavender:#C8B6FF;
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;
+  --kr:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:auto}
+body{background:var(--navy);color:var(--paper);font:400 14px/1.5 var(--kr);overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+
+/* header */
+header{position:fixed;top:0;right:0;z-index:30;padding:max(14px,env(safe-area-inset-top)) 14px 0;display:flex;gap:8px;align-items:center}
+.ib{width:44px;height:44px;background:rgba(3,8,22,.85);border:1px solid rgba(242,239,233,.7);display:grid;place-items:center;border-radius:4px}
+.ib:hover{background:var(--paper);color:var(--ink)}
+#sq{width:0;opacity:0;padding:0;border:1px solid rgba(242,239,233,.7);height:44px;background:var(--navy);color:var(--paper);font:500 15px var(--kr);transition:.3s;border-radius:4px}
+.sopen #sq{width:min(60vw,260px);opacity:1;padding:0 12px}
+.banner{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;z-index:29;font:700 13px/44px var(--kr);background:var(--paper);color:var(--ink);padding:0 14px;display:none;border-radius:4px}
+.searching .banner{display:block}
+@media(max-width:520px){.sopen .banner{top:64px}}
+
+/* world */
+.world{
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  flex-direction:column-reverse;
+  align-items:center;
+  background:var(--navy);
+  padding:0 34px 0 0;
+  overflow:hidden;
+  min-height:100vh;
+}
+
+/* stars sky */
+.sky-area{
+  position:relative;
+  width:100%;
+  max-width:960px;
+  height:140px;
+  flex-shrink:0;
+  pointer-events:none;
+}
+.star-dot{
+  position:absolute;
+  border-radius:50%;
+  background:#ECEFF4;
+}
+
+/* trunk */
+.trunk-wrap{
+  position:relative;
+  width:100%;
+  max-width:900px;
+  height:150px;
+  margin-top:-2px;
+  z-index:1;
+}
+.trunk-wrap svg{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+/* tree floor */
+.fl{
+  position:relative;
+  width:100%;
+  max-width:900px;
+  aspect-ratio:900/310;
+  margin-top:-2px;
+  transition:opacity .4s;
+  z-index:2;
+}
+.fl.top-fl{
+  aspect-ratio:900/380;
+}
+.fl svg.tier{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  transition:opacity .4s;
+}
+
+/* hanging ticket wrapper */
+.hang{
+  position:absolute;
+  z-index:3;
+  transform:translate(-50%,0) scale(var(--s));
+  transform-origin:50% 0;
+  background:none;
+  border:0;
+  padding:0;
+  transition:transform .25s ease,filter .35s,opacity .35s;
+}
+.hang:hover,.hang:focus-visible{
+  z-index:10;
+  transform:translate(-50%,0) scale(calc(var(--s)*1.08));
+}
+.hang.hot{
+  filter:drop-shadow(0 0 12px rgba(255,233,107,.55));
+}
+.searching .hang{opacity:.14;filter:grayscale(.75)}
+.searching .fl svg.tier{opacity:.28}
+.searching .hang.hit{opacity:1;filter:drop-shadow(0 0 20px rgba(255,240,190,.95)) brightness(1.06);z-index:8}
+
+/* arrive animation */
+.hang.arrive{animation:land 1.9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes land{
+  0%{opacity:0;transform:translate(-50%,-90px) scale(1.8);filter:brightness(2.2) drop-shadow(0 0 40px #fff)}
+  40%{opacity:1;transform:translate(-50%,-30px) scale(1.45);filter:brightness(1.5) drop-shadow(0 0 36px #ffe9a8)}
+  100%{opacity:1;transform:translate(-50%,0) scale(var(--s));filter:none}
+}
+.burst{
+  position:absolute;left:50%;top:50%;z-index:9;width:10px;height:10px;
+  background:#fff3c4;border-radius:50%;
+  animation:burst 1.6s ease-out both;pointer-events:none
+}
+@keyframes burst{
+  0%{opacity:0;transform:translate(0,0) scale(.3)}
+  30%{opacity:1}
+  100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.8)}
+}
+
+/* ticket (flat vertical rectangle with V-notch) */
+.tk{
+  position:relative;
+  font-size:12px;
+  width:7.2em;
+  height:14.2em;
+  background:var(--c);
+  color:var(--ink);
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  /* 양쪽 옆면 약 73% 지점에 날카로운 V자 컷아웃 */
+  clip-path:polygon(
+    0% 0%,
+    100% 0%,
+    100% 69%,
+    89% 73%,
+    100% 77%,
+    100% 100%,
+    0% 100%,
+    0% 77%,
+    11% 73%,
+    0% 69%
+  );
+}
+.tk .top{
+  padding:1.1em .85em 0;
+  display:flex;
+  flex-direction:column;
+  gap:.55em;
+  overflow:hidden;
+}
+.tk .g{
+  font-size:.76em;
+  font-weight:500;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  opacity:.9;
+}
+.tk .ti{
+  font-weight:700;
+  font-size:1.18em;
+  line-height:1.28;
+  word-break:keep-all;
+  display:-webkit-box;
+  -webkit-line-clamp:5;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.tk .stub{
+  padding:0 .85em .85em;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap:.12em;
+  line-height:1.15;
+}
+.tk .dt{
+  font-size:.76em;
+  font-weight:500;
+  letter-spacing:.01em;
+}
+.tk .no{
+  font-size:.76em;
+  font-weight:500;
+  letter-spacing:.02em;
+}
+
+footer{
+  width:100%;
+  text-align:center;
+  padding:42px 0 116px;
+  font:500 12px var(--cond);
+  letter-spacing:.14em;
+  color:#7e879c;
+  order:-1;
+  position:relative;
+  background:var(--navy);
+}
+
+/* minimap */
+.mm{position:fixed;right:6px;top:84px;bottom:92px;width:30px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mm button{writing-mode:vertical-rl;background:rgba(3,8,22,.9);border:1px solid rgba(242,239,233,.7);font:700 11px var(--kr);padding:8px 0;width:26px;border-radius:3px}
+.mm button:hover{background:var(--paper);color:var(--ink)}
+.rul{position:relative;flex:1;width:14px;border-right:1px solid rgba(242,239,233,.7);background:repeating-linear-gradient(to bottom,rgba(242,239,233,.7) 0 1px,transparent 1px 10px) right/6px 100% no-repeat}
+.rul i{position:absolute;right:16px;font:600 10px var(--cond);color:#aeb6c8;font-style:normal}
+.th{position:absolute;right:-5px;width:11px;height:3px;background:var(--yellow);transition:top .08s}
+.th b{position:absolute;right:16px;top:-9px;white-space:nowrap;background:var(--yellow);color:var(--ink);font:700 11px var(--cond);padding:1px 6px;letter-spacing:.05em}
+
+/* fab */
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:30;background:var(--paper);color:var(--ink);border:0;font:900 15px var(--kr);padding:15px 22px;box-shadow:5px 5px 0 var(--coral);white-space:nowrap}
+.fab:hover{transform:translateX(-50%) translate(-2px,-2px);box-shadow:7px 7px 0 var(--coral)}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:40;background:rgba(3,8,22,.84);display:none;overflow:auto;padding:20px 12px;align-items:flex-start;justify-content:center}
+.ov.on{display:flex}
+.pan{background:#0c1428;border:1px solid rgba(242,239,233,.8);width:100%;max-width:460px;margin:auto;padding:22px 22px 26px;position:relative;animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.x{position:absolute;right:8px;top:6px;background:none;border:0;font-size:26px;line-height:1;padding:6px;z-index:2}
+.pv{display:grid;place-items:center;padding:8px 0 20px}
+.pv .tk{font-size:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+label,legend{display:block;font:700 13px var(--kr);margin-bottom:6px;padding:0}
+label small{font-weight:400;color:#9aa4b8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:none;border:1px solid #4c5875;padding:7px 12px;font:500 14px var(--kr)}
+.chips button[aria-pressed=true]{background:var(--c);color:var(--ink);border-color:var(--c);font-weight:900}
+input[type=text]{width:100%;background:transparent;border:0;border-bottom:1px solid #596787;color:var(--paper);font:500 15px var(--kr);padding:8px 0;border-radius:0}
+input:focus{outline:0;border-color:var(--yellow)}
+.err{color:var(--coral);font-weight:700;min-height:20px;margin-bottom:6px}
+.go{width:100%;background:var(--coral);color:var(--ink);border:0;font:900 16px var(--kr);padding:15px}
+.go:hover{background:var(--yellow)}
+.dtl{text-align:center}
+.dtl .big{display:grid;place-items:center;padding:10px 0 20px;animation:pop .45s cubic-bezier(.2,1.3,.4,1)}
+.dtl .big .tk{font-size:22px}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.dtl q{display:block;font:500 17px/1.55 var(--kr);quotes:none;margin-bottom:12px;word-break:keep-all}
+.meta{font:500 13px var(--kr);color:#aeb6c8;margin-bottom:16px}
+.meta b{color:var(--paper)}
+.like{width:100%;background:var(--paper);color:var(--ink);border:0;font:900 15px var(--kr);padding:14px}
+.like[disabled]{background:#25314d;color:#aeb6c8;cursor:default}
+.own{margin-top:14px;font-size:12px;display:flex;gap:14px;justify-content:center}
+.own button{background:none;border:0;text-decoration:underline;color:#aeb6c8}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+@media(max-width:700px){
+  .tk{font-size:9.5px}
+  .sky-area{height:90px}
+  .trunk-wrap{height:105px}
+}
+@media(max-width:520px){
+  .tk{font-size:7.6px}
+  .world{padding-right:34px}
+  .sky-area{height:70px}
+  .trunk-wrap{height:82px}
+}
+@media(max-width:390px){
+  .tk{font-size:6.4px}
+}
+</style></head>
+<body>
+<div class="banner" id="banner"></div>
+<header><input id="sq" type="text" placeholder="작품명 검색" aria-label="작품명 검색" autocomplete="off"><button class="ib" id="sb" aria-label="작품 검색"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M13 13l6 6"/></svg></button></header>
+<main class="world" id="world"></main>
+<nav class="mm" aria-label="트리 위치"><button id="up">▲ 최신 티켓</button><div class="rul" id="rul"><div class="th" id="th"><b id="thl"></b></div></div><button id="dn">▼ 첫 티켓</button></nav>
+<button class="fab" id="fab">[보고싶은 작품 매달기]</button>
+
+<div class="ov" id="ovF"><div class="pan"><button class="x" data-close aria-label="닫기">×</button>
+<div class="pv" id="pv"></div>
+<fieldset><legend>장르 (필수)</legend><div class="chips" id="chips"></div><input type="text" id="gn" placeholder="장르명 직접 입력 (예: 서커스)" maxlength="8" hidden style="margin-top:10px"></fieldset>
+<fieldset><label for="ti">작품 제목 (필수)</label><input type="text" id="ti" maxlength="30" list="dl" autocomplete="off"><datalist id="dl"></datalist></fieldset>
+<fieldset><label for="rv">한 줄 기대평 (필수)</label><input type="text" id="rv" maxlength="60" placeholder="보고 싶은 이유"></fieldset>
+<fieldset><label for="nk">닉네임 <small>선택 · 비우면 익명의 관객</small></label><input type="text" id="nk" maxlength="12"></fieldset>
+<fieldset><label for="wn">관람 희망 시기 <small>선택</small></label><input type="text" id="wn" maxlength="20" placeholder="예: 2027년 상반기, 재연 존버"></fieldset>
+<div class="err" id="err" role="alert"></div>
+<button class="go" id="go">[관람하게 해주세요!]</button></div></div>
+
+<div class="ov" id="ovD"><div class="pan dtl"><button class="x" data-close aria-label="닫기">×</button><div id="dt"></div></div></div>
+
+<script>
+/* ===== 데이터 레이어: Supabase 등으로 교체할 때 Store 안의 메서드만 바꾸면 됩니다 (모두 async) ===== */
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`};
+const S=(t,g,r,n,w,l,gn)=>({title:t,genre:g,review:r,nick:n,when:w,likes:l,gn:gn||''});
+const SEED=[S('위키드','뮤지컬','초록 마녀의 Defying Gravity를 객석에서 듣고 싶다','마리',  '2027년 상반기',14),S('세일즈맨의 죽음','연극','배우의 호흡이 곧 무대가 되는 작품','익명의 관객','',3),S('마술피리','오페라','밤의 여왕 아리아를 라이브로','소프라노덕후','여름',6),S('지젤','무용','2막 윌리들의 군무가 궁금해요','발레린','재연 존버',5),S('하데스타운','뮤지컬','철도 위의 이야기가 다시 열리길','익명의 관객','',9),S('고도를 기다리며','연극','기다림 그 자체를 한 번 겪어보고 싶다','석','',2),S('쿠자','직접입력','천장에서 사람이 떨어지는 걸 보고 싶다','곡예','',4,'서커스'),S('라 보엠','오페라','2막 눈 내리는 장면에서 울 준비 완료','겨울','12월',7),S('백조의 호수','무용','오데트와 오딜을 한 사람이 추는 걸 보고 싶음','익명의 관객','',2),S('레미제라블','뮤지컬','One Day More 때 소름 돋고 싶다','장발장','',11),S('햄릿','연극','사느냐 죽느냐를 소극장에서','독백','',1),S('호두까기 인형','무용','연말에 보면 반칙','눈송이','올해 겨울',8),S('위키드','뮤지컬','올라프 말고 엘파바 보러 갑니다','초록','',5),S('난타','직접입력','외국인 친구랑 같이 보고 싶다','익명의 관객','',0,'넌버벌')].map((o,i)=>({...o,id:'s'+i,no:i+1,date:`2026.11.${pad(10+i)}`}));
+const Store={
+ async list(){let a=rd('wt_tickets',null);if(!a){a=SEED;wr('wt_tickets',a);wr('wt_seq',a.length)}return a},
+ async add(v){const a=await this.list(),no=rd('wt_seq',a.length)+1,t={...v,id:'u'+Date.now(),no,date:today(),likes:0};a.push(t);wr('wt_tickets',a);wr('wt_seq',no);wr('wt_mine',[...this.mine(),t.id]);return t},
+ async update(id,v){const a=await this.list(),t=a.find(x=>x.id===id);Object.assign(t,v);wr('wt_tickets',a)},
+ async remove(id){wr('wt_tickets',(await this.list()).filter(x=>x.id!==id))},
+ async like(id){const a=await this.list(),t=a.find(x=>x.id===id);t.likes++;wr('wt_tickets',a);wr('wt_liked',[...this.liked(),id])},
+ mine:()=>rd('wt_mine',[]),liked:()=>rd('wt_liked',[])
+};
+
+/* ===== UI ===== */
+const GC={
+  '연극':'#FF5A52',
+  '뮤지컬':'#FFE96B',
+  '오페라':'#9BB3FF',
+  '무용':'#FFB3D9',
+  '직접입력':'#C8B6FF'
+};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>{const x=Math.sin(n*9301+49297)*233280;return x-Math.floor(x)};
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const BAD=['씨발','시발','병신','좆','개새끼','지랄','엿먹','fuck','shit','bitch'];
+const bad=s=>{const n=s.toLowerCase().replace(/[\s.\-_*]/g,'');return BAD.some(w=>n.includes(w))};
+
+/* 한 층당 5개 티켓 배치 좌표 (첨부 시안처럼 수직 정렬 + 리듬감 있는 높이 편차) */
+const SLOTS=[
+  [.14, .34],
+  [.32, .12],
+  [.50, .28],
+  [.68, .10],
+  [.86, .34]
+];
+
+let T=[],q='';
+const tk=t=>{
+  const d = t.date ? (t.date.endsWith('.') ? t.date : t.date + '.') : '';
+  return `<div class="tk" style="--c:${GC[t.genre]||GC['직접입력']}">
+    <div class="top">
+      <b class="g">${esc(t.genre==='직접입력'?(t.gn||'직접입력'):t.genre)}</b>
+      <span class="ti">${esc(t.title)}</span>
+    </div>
+    <div class="stub">
+      <span class="dt">${d}</span>
+      <span class="no">NO. ${t.no}</span>
+    </div>
+  </div>`;
+};
+
+/* 시안의 기하학적 오목 곡선(Quarter-circle concave curve) SVG 생성 */
+function tierSvg(f, F){
+  const isTop = (f === F);
+  if (isTop) {
+    // 최상단 층: 위가 좁은 기둥처럼 뻗어 올라가며 양옆이 오목하게 넓어짐
+    return `<svg class="tier" viewBox="0 0 900 380" preserveAspectRatio="none">
+      <path d="M 365 0 L 535 0 Q 545 215 845 250 L 845 380 L 55 380 L 55 250 Q 355 215 365 0 Z" fill="#86D6AB"/>
+    </svg>`;
+  }
+  // 일반/하단 층: 위쪽 경계에서 아래로 오목하게 넓어지다가 수평 컷
+  const spread = Math.min(24, (F - f) * 5);
+  const lx = 55 - spread;
+  const rx = 845 + spread;
+  const topIn = 260 + Math.min(55, (f - 1) * 14);
+  return `<svg class="tier" viewBox="0 0 900 310" preserveAspectRatio="none">
+    <path d="M ${topIn} 0 L ${900 - topIn} 0 Q ${900 - topIn + 40} 150 ${rx} 175 L ${rx} 310 L ${lx} 310 L ${lx} 175 Q ${topIn - 40} 150 ${topIn} 0 Z" fill="#86D6AB"/>
+  </svg>`;
+}
+
+const trunkSvg = `<div class="trunk-wrap">
+  <svg viewBox="0 0 900 150" preserveAspectRatio="none">
+    <path d="M 412 0 L 488 0 Q 508 100 660 112 L 660 150 L 240 150 L 240 112 Q 392 100 412 0 Z" fill="#703F3A"/>
+  </svg>
+</div>`;
+
+function buildStars(){
+  const pts = [
+    [12,18,6],[24,38,5],[20,56,4.5],[28,72,5],[35,28,5],[42,48,4],
+    [14,82,5],[31,88,4.5],[68,24,5],[76,44,4.5],[82,16,5.5],[88,36,4.5],
+    [62,62,4],[74,78,5],[85,68,4.5],[92,54,4],[6,44,5],[94,26,5],
+    [30,12,4],[79,90,4.5],[22,26,4],[65,42,4]
+  ];
+  return `<div class="sky-area">${pts.map(([l,t,s],i)=>`<i class="star-dot" style="left:${l}%;top:${t}%;width:${s}px;height:${s}px;opacity:${(.75+rnd(i+5)*.25).toFixed(2)}"></i>`).join('')}</div>`;
+}
+
+function render(){
+  const W=$('#world');
+  const PER_FLOOR = 5;
+  const F = Math.max(1, Math.ceil(T.length / PER_FLOOR));
+  let h = trunkSvg;
+
+  for(let f=1; f<=F; f++){
+    const isTop = (f === F);
+    let tickets='';
+    T.slice((f-1)*PER_FLOOR, f*PER_FLOOR).forEach((t,i)=>{
+      const [x,y] = SLOTS[i];
+      const s = 1 + Math.min(t.likes, 30) * 0.008;
+      const hot = t.likes >= 6 ? ' hot' : '';
+      const dy = (rnd(hash(t.id)+3) - 0.5) * 0.04;
+      const topPct = Math.max(0.06, y + dy + (isTop ? 0.14 : 0)) * 100;
+      tickets += `<button class="hang${hot}" data-id="${t.id}" data-f="${f}" data-no="${t.no}" style="left:${x*100}%;top:${topPct.toFixed(2)}%;--s:${s.toFixed(3)}" aria-label="${esc(t.title)} 티켓">${tk(t)}</button>`;
+    });
+    h += `<section class="fl${isTop?' top-fl':''}" data-f="${f}">${tierSvg(f, F)}${tickets}</section>`;
+  }
+
+  h += buildStars();
+  h += '<footer>Produced by undetermined company</footer>';
+  W.innerHTML = h;
+
+  $('#dl').innerHTML=[...new Set(T.map(t=>t.title))].map(x=>`<option value="${esc(x)}">`).join('');
+  $('#rul').querySelectorAll('i').forEach(e=>e.remove());
+  for(let f=1;f<=F;f++)$('#rul').insertAdjacentHTML('beforeend',`<i style="top:${(1-(f-.5)/F)*92}%">${f}F</i>`);
+  applySearch(false);mm();
+}
+
+const hang=id=>document.querySelector(`.hang[data-id="${id}"]`);
+const goTo=(el,smooth=true)=>el&&el.scrollIntoView({block:'center',behavior:smooth?'smooth':'auto'});
+
+/* minimap */
+function mm(){
+ const max=document.documentElement.scrollHeight-innerHeight,f=max>0?scrollY/max:0;
+ $('#th').style.top=(f*97)+'%';
+ let best=null,bd=1e9;document.querySelectorAll('.hang').forEach(e=>{const r=e.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<bd){bd=d;best=e}});
+ $('#thl').textContent=best?`${best.dataset.f}층 · NO.${best.dataset.no}`:'';
+}
+let tick=0;addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;mm()})},{passive:true});addEventListener('resize',mm);
+$('#up').onclick=()=>{const t=T.reduce((a,b)=>b.no>a.no?b:a,T[0]);goTo(t&&hang(t.id))};
+$('#dn').onclick=()=>{const t=T.reduce((a,b)=>b.no<a.no?b:a,T[0]);goTo(t&&hang(t.id))};
+
+/* search */
+function applySearch(scroll){
+ document.body.classList.toggle('searching',!!q);
+ const k=q.trim().toLowerCase().replace(/\s/g,''),hits=[];
+ document.querySelectorAll('.hang').forEach(e=>{const t=T.find(x=>x.id===e.dataset.id),ok=k&&t.title.toLowerCase().replace(/\s/g,'').includes(k);e.classList.toggle('hit',!!ok);if(ok)hits.push(e)});
+ $('#banner').textContent=`총 ${hits.length}개의 티켓이 걸려있습니다`;
+ if(!k)document.body.classList.remove('searching');
+ if(scroll&&hits[0])goTo(hits[0]);
+}
+let st;$('#sq').oninput=e=>{q=e.target.value;applySearch(false);clearTimeout(st);st=setTimeout(()=>applySearch(true),350)};
+$('#sq').onkeydown=e=>{if(e.key==='Escape')closeSearch();if(e.key==='Enter')applySearch(true)};
+function closeSearch(){q='';$('#sq').value='';document.body.classList.remove('sopen');applySearch(false)}
+$('#sb').onclick=()=>{const o=document.body.classList.toggle('sopen');if(o)setTimeout(()=>$('#sq').focus(),50);else closeSearch()};
+
+/* overlays */
+const open=id=>$(id).classList.add('on'),shut=()=>document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.hasAttribute('data-close'))shut()}));
+addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+
+/* form */
+let G='연극',editing=null;
+$('#chips').innerHTML=Object.keys(GC).map(g=>`<button type="button" data-g="${g}" style="--c:${GC[g]}">${g}</button>`).join('');
+$('#chips').onclick=e=>{const g=e.target.dataset.g;if(g){G=g;pv()}};
+['gn','ti','rv','nk','wn'].forEach(i=>$('#'+i).addEventListener('input',pv));
+function pv(){
+ document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
+ $('#gn').hidden=G!=='직접입력';
+ $('#pv').innerHTML=tk({genre:G,gn:$('#gn').value,title:$('#ti').value||'작품 제목',no:editing?T.find(t=>t.id===editing).no:Math.max(0,...T.map(t=>t.no),rd('wt_seq',0))+1,date:editing?T.find(t=>t.id===editing).date:today()});
+}
+function openForm(t){
+ editing=t?t.id:null;G=t?t.genre:'연극';
+ $('#gn').value=t?.gn||'';$('#ti').value=t?.title||'';$('#rv').value=t?.review||'';$('#nk').value=t&&t.nick!=='익명의 관객'?t.nick:'';$('#wn').value=t?.when||'';$('#err').textContent='';
+ pv();shut();open('#ovF');
+}
+$('#fab').onclick=()=>openForm();
+$('#go').onclick=async()=>{
+ const v={genre:G,gn:G==='직접입력'?$('#gn').value.trim():'',title:$('#ti').value.trim(),review:$('#rv').value.trim(),nick:$('#nk').value.trim()||'익명의 관객',when:$('#wn').value.trim()},E=$('#err');
+ if(G==='직접입력'&&!v.gn)return E.textContent='장르명을 입력해 주세요.';
+ if(!v.title)return E.textContent='작품 제목을 입력해 주세요.';
+ if(!v.review)return E.textContent='한 줄 기대평을 입력해 주세요.';
+ if([v.gn,v.title,v.review,v.nick,v.when].some(bad))return E.textContent='부적절한 표현이 포함되어 있어요. 다른 말로 바꿔 주세요.';
+ if(editing){await Store.update(editing,v);T=await Store.list();shut();render();return}
+ const t=await Store.add(v);T=await Store.list();shut();closeSearch();render();arrive(t.id);
+};
+function arrive(id){
+ const e=hang(id);if(!e)return;e.style.visibility='hidden';goTo(e);
+ setTimeout(()=>{e.style.visibility='';e.classList.add('arrive');
+  for(let i=0;i<10;i++){const s=document.createElement('i'),a=i/10*6.28;s.className='burst';s.style.cssText=`--x:${Math.cos(a)*(60+rnd(i)*40)}px;--y:${Math.sin(a)*(60+rnd(i+4)*40)}px;animation-delay:${rnd(i+9)*.4}s`;e.appendChild(s)}
+  setTimeout(()=>e.classList.remove('arrive'),2000);
+ },750);
+}
+
+/* detail */
+$('#world').onclick=e=>{const b=e.target.closest('.hang');if(b)detail(b.dataset.id)};
+function detail(id){
+ const t=T.find(x=>x.id===id);if(!t)return;
+ const lk=Store.liked().includes(id),mine=Store.mine().includes(id);
+ $('#dt').innerHTML=`<div class="big">${tk(t)}</div><q>“${esc(t.review)}”</q><div class="meta"><b>${esc(t.nick)}</b>${t.when?` · 관람 희망 ${esc(t.when)}`:''}<br>${t.date} 작성 · ${esc(t.genre==='직접입력'?(t.gn||'직접입력'):t.genre)}</div><button class="like" id="lk" ${lk?'disabled':''}>[나도 보고 싶어요 +1] <span>♥ ${t.likes}</span></button>${mine?'<div class="own"><button id="ed">수정</button><button id="rm">삭제</button></div>':''}`;
+ open('#ovD');
+ $('#lk').onclick=async()=>{await Store.like(id);T=await Store.list();render();detail(id)};
+ if(mine){$('#ed').onclick=()=>openForm(t);$('#rm').onclick=async()=>{if(confirm('이 티켓을 나무에서 내릴까요?')){await Store.remove(id);T=await Store.list();shut();render()}}}
+}
+
+/* init */
+(async()=>{T=await Store.list();render();goTo(hang(T[T.length-1]?.id),false);mm()})();
+</script>
+</body></html>
