@@ -4,7 +4,7 @@ const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return `${d
 const S=(t,g,r,n,w,l,gn)=>({title:t,genre:g,review:r,nick:n,when:w,likes:l,gn:gn||''});
 const SEED=[S('위키드','뮤지컬','초록 마녀의 Defying Gravity를 객석에서 듣고 싶다','마리',  '2027년 상반기',14),S('세일즈맨의 죽음','연극','배우의 호흡이 곧 무대가 되는 작품','익명의 관객','',3),S('마술피리','오페라','밤의 여왕 아리아를 라이브로','소프라노덕후','여름',6),S('지젤','무용','2막 윌리들의 군무가 궁금해요','발레린','재연 존버',5),S('하데스타운','뮤지컬','철도 위의 이야기가 다시 열리길','익명의 관객','',9),S('고도를 기다리며','연극','기다림 그 자체를 한 번 겪어보고 싶다','석','',2),S('쿠자','직접입력','천장에서 사람이 떨어지는 걸 보고 싶다','곡예','',4,'서커스'),S('라 보엠','오페라','2막 눈 내리는 장면에서 울 준비 완료','겨울','12월',7),S('백조의 호수','무용','오데트와 오딜을 한 사람이 추는 걸 보고 싶음','익명의 관객','',2),S('레미제라블','뮤지컬','One Day More 때 소름 돋고 싶다','장발장','',11),S('햄릿','연극','사느냐 죽느냐를 소극장에서','독백','',1),S('호두까기 인형','무용','연말에 보면 반칙','눈송이','올해 겨울',8),S('위키드','뮤지컬','올라프 말고 엘파바 보러 갑니다','초록','',5),S('난타','직접입력','외국인 친구랑 같이 보고 싶다','익명의 관객','',0,'넌버벌')].map((o,i)=>({...o,id:'s'+i,no:i+1,date:`2026.11.${pad(10+i)}`}));
 /* ===== Supabase 연결 설정 ===== */
-const SUPABASE_URL = 'https://mzzhltoinyanorckcsqz.supabase.co';
+const SUPABASE_URL = 'https://mzzhltoinyanorckcsqz.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY = 'sb_publishable_hqsZ7PCpuYdF8sxC5w53iA_TCFoz-eO';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
