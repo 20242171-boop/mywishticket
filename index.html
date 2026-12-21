@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>소원나무 · 보고싶은 작품 매달기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="banner" id="banner"></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <header>
+    <input id="sq" type="text" placeholder="작품명 검색" aria-label="작품명 검색" autocomplete="off">
+    <button class="ib" id="sb" aria-label="작품 검색">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="8" cy="8" r="6"/><path d="M13 13l6 6"/>
+      </svg>
+    </button>
+    <button class="ib" id="cb" aria-label="트리 캡쳐" title="트리 캡쳐">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/>
+        <circle cx="12" cy="13.5" r="3.5"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="cap-menu" id="capMenu">
+    <button type="button" id="capFull">전체 트리 캡쳐<small>처음부터 끝까지 한 장으로 저장</small></button>
+    <button type="button" id="capRange">구간 선택 캡쳐<small>시작·끝 층을 눌러 원하는 부분만 저장</small></button>
+  </div>
+
+  <div class="cap-bar" id="capBar">
+    <span class="msg" id="capMsg">시작할 층을 선택하세요</span>
+    <button type="button" class="btn-cancel" id="capCancel">취소</button>
+    <button type="button" class="btn-save" id="capSave" disabled>저장</button>
+  </div>
+
+  <main class="world" id="world"></main>
+
+  <nav class="mm" aria-label="트리 위치">
+    <button id="up">▲ 최신 티켓</button>
+    <div class="rul" id="rul"><div class="th" id="th"><b id="thl"></b></div></div>
+    <button id="dn">▼ 첫 티켓</button>
+  </nav>
+
+  <!-- 기존 fab 버튼 교체 -->
+<div class="fab-group">
+  <button class="fab" id="fab">[보고싶은 작품 매달기]</button>
+  <button class="fab fab-book" id="tbBtn">[티켓북]</button>
+</div>
+
+<!-- 티켓북 오버레이 추가 (기존 ovD 아래에 붙여넣기) -->
+<div class="ov" id="ovB">
+  <div class="pan book-pan">
+    <button class="x" data-close aria-label="닫기">×</button>
+    <div class="book-head">
+      <h2>티켓북 <span id="bookCount"></span></h2>
+      <div class="book-tabs" id="bookTabs" role="tablist">
+        <button type="button" data-sort="no" aria-pressed="true">넘버순(과거)</button>
+        <button type="button" data-sort="new" aria-pressed="false">최신순</button>
+        <button type="button" data-sort="genre" aria-pressed="false">장르별</button>
+      </div>
+    </div>
+    <div class="book-body" id="bookBody"></div>
+  </div>
+</div>
+
+  <div class="ov" id="ovF">
+    <div class="pan">
+      <button class="x" data-close aria-label="닫기">×</button>
+      <div class="pv" id="pv"></div>
+      <fieldset>
+        <legend>장르 (필수)</legend>
+        <div class="chips" id="chips"></div>
+        <input type="text" id="gn" placeholder="장르명 직접 입력 (예: 서커스)" maxlength="8" hidden style="margin-top:10px">
+      </fieldset>
+      <fieldset>
+        <label for="ti">작품 제목 (필수)</label>
+        <input type="text" id="ti" maxlength="30" list="dl" autocomplete="off">
+        <datalist id="dl"></datalist>
+      </fieldset>
+      <fieldset>
+        <label for="rv">한 줄 기대평 (필수)</label>
+        <input type="text" id="rv" maxlength="60" placeholder="보고 싶은 이유">
+      </fieldset>
+      <fieldset>
+        <label for="nk">닉네임 <small>선택 · 비우면 익명의 관객</small></label>
+        <input type="text" id="nk" maxlength="12">
+      </fieldset>
+      <fieldset>
+        <label for="wn">관람 희망 시기 <small>선택</small></label>
+        <input type="text" id="wn" maxlength="20" placeholder="예: 2027년 상반기, 재연 존버">
+      </fieldset>
+      <div class="err" id="err" role="alert"></div>
+      <button class="go" id="go">[관람하게 해주세요!]</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovD">
+    <div class="pan dtl">
+      <button class="x" data-close aria-label="닫기">×</button>
+      <div id="dt"></div>
+    </div>
+  </div>
+</body>
+</html>
