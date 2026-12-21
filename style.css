@@ -589,3 +589,24 @@ input:focus{outline:0;border-color:var(--yellow)}
   .book-grid{grid-template-columns:repeat(auto-fill, minmax(84px, 1fr));gap:10px 6px}
   .book-item .tk{font-size:11px}
 }
+/* ===== 완성된 층(5개) 크리스마스 소품 ===== */
+.xmas-deco{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:2; /* 트리 면(1) 위, 티켓(3) 아래 */
+  overflow:visible;
+}
+.xmas-bulb{
+  animation:twinkle 2.4s ease-in-out infinite alternate;
+}
+.xmas-bulb:nth-child(2n){animation-delay:.6s}
+.xmas-bulb:nth-child(3n){animation-delay:1.2s}
+.xmas-bulb:nth-child(4n){animation-delay:1.8s}
+@keyframes twinkle{
+  0%{opacity:.55;filter:brightness(.9)}
+  100%{opacity:1;filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,233,107,.85))}
+}
+.searching .xmas-deco{opacity:.25;transition:opacity .4s}
