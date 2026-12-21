@@ -211,6 +211,7 @@ header{position:fixed;top:0;right:0;z-index:30;padding:max(14px,env(safe-area-in
   height:100%;
   display:block;
   transition:opacity .4s;
+  z-index:1;
 }
 
 /* hanging ticket wrapper */
