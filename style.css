@@ -201,7 +201,7 @@ header{position:fixed;top:0;right:0;z-index:30;padding:max(14px,env(safe-area-in
   aspect-ratio:900/310;
   margin-top:-2px;
   transition:opacity .4s;
-  z-index:2;
+  z-index:1;
 }
 .fl.top-fl{aspect-ratio:900/380}
 .fl svg.tier{
