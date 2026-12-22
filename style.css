@@ -278,7 +278,7 @@ header{position:fixed;top:0;right:0;z-index:30;padding:max(14px,env(safe-area-in
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  margin-bottom:.18em;
+  margin-bottom:.36em;
   opacity:.92;
 }
 
