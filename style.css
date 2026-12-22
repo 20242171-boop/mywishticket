@@ -680,3 +680,90 @@ input:focus{outline:0;border-color:var(--yellow)}
     font-size:12.5px;
   }
 }
+/* ===== 슬라이드 튜토리얼 ===== */
+.tut-pan{
+  max-width:380px;
+  padding:28px 22px 22px;
+  overflow:hidden;
+  text-align:center;
+}
+.tut-track{
+  display:flex;
+  transition:transform .32s cubic-bezier(.22,.8,.26,1);
+  touch-action:pan-y;
+}
+.tut-slide{
+  min-width:100%;
+  padding:6px 8px 18px;
+  flex-shrink:0;
+}
+.tut-step{
+  font:700 12px var(--cond);
+  letter-spacing:.14em;
+  color:var(--yellow);
+  margin-bottom:14px;
+}
+.tut-icon{
+  font-size:40px;
+  line-height:1;
+  margin-bottom:14px;
+}
+.tut-slide h3{
+  font:900 19px var(--kr);
+  color:var(--paper);
+  margin-bottom:10px;
+  word-break:keep-all;
+}
+.tut-slide p{
+  font:400 13.5px/1.65 var(--kr);
+  color:#c5cddf;
+  word-break:keep-all;
+}
+.tut-slide b{
+  color:var(--paper);
+  font-weight:700;
+}
+.tut-dots{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin:4px 0 18px;
+}
+.tut-dots button{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  border:0;
+  padding:0;
+  background:#3b4766;
+  transition:width .25s ease,background .25s ease;
+}
+.tut-dots button[aria-current="true"]{
+  width:22px;
+  background:var(--yellow);
+}
+.tut-nav{
+  display:flex;
+  gap:8px;
+}
+.tut-nav button{
+  flex:1;
+  border:0;
+  padding:13px 0;
+  font:900 14px var(--kr);
+  border-radius:3px;
+}
+.tut-skip{
+  background:#202b45;
+  color:var(--paper);
+}
+.tut-skip:hover{
+  background:#2d3b5d;
+}
+.tut-next{
+  background:var(--coral);
+  color:var(--ink);
+}
+.tut-next:hover{
+  background:var(--yellow);
+}
