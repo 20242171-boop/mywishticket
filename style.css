@@ -286,7 +286,6 @@ header{position:fixed;top:0;right:0;z-index:30;padding:max(14px,env(safe-area-in
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  margin-top:auto; /* 닉네임을 절취선 바로 위 바닥으로 밀어내림 */
   opacity:.92;
 }
 
