@@ -90,7 +90,6 @@ const SLOTS=[[.14,.34],[.32,.12],[.50,.28],[.68,.10],[.86,.34]];
 let T=[],q='';
 const tk=t=>{
   const d=t.date?(t.date.endsWith('.')?t.date:t.date+'.'):'';
-  const nk=t.nick||'익명의 관객';
   return return `<div class="tk" style="--c:${GC[t.genre]||GC['직접입력']}"><div class="top"><b class="g">${esc(t.genre==='직접입력'?(t.gn||'직접입력'):t.genre)}</b><span class="ti">${esc(t.title)}</span></div><div class="stub"><span class="nk">${esc(nk)}</span><span class="dt">${d}</span><span class="no">NO. ${t.no}</span></div></div>`;
 };
 
