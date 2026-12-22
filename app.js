@@ -91,7 +91,7 @@ let T=[],q='';
 const tk=t=>{
   const d=t.date?(t.date.endsWith('.')?t.date:t.date+'.'):'';
   const nk=t.nick||'익명의 관객';
-  return `<div class="tk" style="--c:${GC[t.genre]||GC['직접입력']}"><div class="top"><b class="g">${esc(t.genre==='직접입력'?(t.gn||'직접입력'):t.genre)}</b><span class="ti">${esc(t.title)}</span></div><div class="stub"><span class="dt">${d}</span><span class="no">NO. ${t.no}</span></div></div>`;
+  return return `<div class="tk" style="--c:${GC[t.genre]||GC['직접입력']}"><div class="top"><b class="g">${esc(t.genre==='직접입력'?(t.gn||'직접입력'):t.genre)}</b><span class="ti">${esc(t.title)}</span></div><div class="stub"><span class="nk">${esc(nk)}</span><span class="dt">${d}</span><span class="no">NO. ${t.no}</span></div></div>`;
 };
 
 function tierSvg(f, F){
