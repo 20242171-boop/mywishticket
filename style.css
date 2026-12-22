@@ -266,7 +266,15 @@ header{position:fixed;top:0;right:0;z-index:30;padding:max(14px,env(safe-area-in
   justify-content:space-between;
   clip-path:polygon(0% 0%,100% 0%,100% 69%,89% 73%,100% 77%,100% 100%,0% 100%,0% 77%,11% 73%,0% 69%);
 }
-.tk .top{padding:1.1em .85em 0;display:flex;flex-direction:column;gap:.55em;overflow:hidden}
+.tk .top{
+  padding:1.1em .85em 0;
+  display:flex;
+  flex-direction:column;
+  gap:.45em;
+  overflow:hidden;
+  flex:1; /* 위쪽 영역을 절취선 근처까지 확장 */
+  padding-bottom:1.1em; /* 절취선과의 간격 */
+}
 .tk .g{font-size:.76em;font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
 .tk .ti{font-weight:700;font-size:1.18em;line-height:1.28;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .tk .stub{padding:0 .85em .85em;display:flex;flex-direction:column;justify-content:flex-end;gap:.12em;line-height:1.15}
@@ -278,7 +286,7 @@ header{position:fixed;top:0;right:0;z-index:30;padding:max(14px,env(safe-area-in
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  margin-bottom:.18em;
+  margin-top:auto; /* 닉네임을 절취선 바로 위 바닥으로 밀어내림 */
   opacity:.92;
 }
 
