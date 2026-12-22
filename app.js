@@ -90,7 +90,8 @@ const SLOTS=[[.14,.34],[.32,.12],[.50,.28],[.68,.10],[.86,.34]];
 let T=[],q='';
 const tk=t=>{
   const d=t.date?(t.date.endsWith('.')?t.date:t.date+'.'):'';
-  return return `<div class="tk" style="--c:${GC[t.genre]||GC['직접입력']}"><div class="top"><b class="g">${esc(t.genre==='직접입력'?(t.gn||'직접입력'):t.genre)}</b><span class="ti">${esc(t.title)}</span></div><div class="stub"><span class="nk">${esc(nk)}</span><span class="dt">${d}</span><span class="no">NO. ${t.no}</span></div></div>`;
+  const nk=t.nick||'익명의 관객';
+  return `<div class="tk" style="--c:${GC[t.genre]||GC['직접입력']}"><div class="top"><b class="g">${esc(t.genre==='직접입력'?(t.gn||'직접입력'):t.genre)}</b><span class="ti">${esc(t.title)}</span></div><div class="stub"><span class="nk">${esc(nk)}</span><span class="dt">${d}</span><span class="no">NO. ${t.no}</span></div></div>`;
 };
 
 function tierSvg(f, F){
@@ -402,7 +403,7 @@ $('#chips').innerHTML=Object.keys(GC).map(g=>`<button type="button" data-g="${g}
 $('#chips').onclick=e=>{const g=e.target.dataset.g;if(g){G=g;pv()}};
 ['gn','ti','rv','nk','wn'].forEach(i=>$('#'+i).addEventListener('input',pv));
 function pv(){
-document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
+ document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
  $('#gn').hidden=G!=='직접입력';
  $('#pv').innerHTML=tk({
    genre:G,
