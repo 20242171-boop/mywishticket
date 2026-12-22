@@ -654,11 +654,11 @@ input:focus{outline:0;border-color:var(--yellow)}
 
 /* 3. 모바일 화면 티켓·버튼 크기 최적화 */
 @media(max-width:700px){
-  .tk{font-size:10.5px}
+  .hang .tk{font-size:7.8px}
 }
 @media(max-width:520px){
   .world{padding-right:0 !important}
-  .tk{font-size:8.6px}
+  .hang .tk{font-size:5.8px}
   .fab-group{
     gap:8px;
     bottom:max(14px,env(safe-area-inset-bottom));
@@ -674,7 +674,7 @@ input:focus{outline:0;border-color:var(--yellow)}
   }
 }
 @media(max-width:390px){
-  .tk{font-size:7.6px}
+  .hang .tk{font-size:5.2px}
   .fab-group .fab{
     padding:11px 12px;
     font-size:12.5px;
