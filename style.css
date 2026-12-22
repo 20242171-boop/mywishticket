@@ -636,3 +636,47 @@ input:focus{outline:0;border-color:var(--yellow)}
   100%{opacity:1;filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,233,107,.85))}
 }
 .searching .xmas-deco{opacity:.25;transition:opacity .4s}
+/* 1. 트리 정중앙 정렬 (오른쪽 여백 제거) */
+.world{
+  padding-right:0 !important;
+}
+
+/* 2. 미니맵(최신/첫 티켓) 평소 숨김 → 스크롤 시 표시 */
+.mm{
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .28s ease;
+}
+.mm.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* 3. 모바일 화면 티켓·버튼 크기 최적화 */
+@media(max-width:700px){
+  .tk{font-size:10.5px}
+}
+@media(max-width:520px){
+  .world{padding-right:0 !important}
+  .tk{font-size:8.6px}
+  .fab-group{
+    gap:8px;
+    bottom:max(14px,env(safe-area-inset-bottom));
+  }
+  .fab-group .fab{
+    padding:12px 15px;
+    font-size:13.5px;
+  }
+  .mm{
+    right:4px;
+    top:76px;
+    bottom:84px;
+  }
+}
+@media(max-width:390px){
+  .tk{font-size:7.6px}
+  .fab-group .fab{
+    padding:11px 12px;
+    font-size:12.5px;
+  }
+}
