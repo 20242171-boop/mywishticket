@@ -540,3 +540,66 @@ $('#bookBody').onclick = e => {
   shut();
   detail(b.dataset.id);
 };
+/* ===== 슬라이드 튜토리얼 ===== */
+const TUT_KEY = 'wt_tut_seen';
+let tutIdx = 0;
+const TUT_LEN = 4;
+
+function updateTut(){
+  const track = $('#tutTrack');
+  if(!track) return;
+  track.style.transform = `translateX(-${tutIdx * 100}%)`;
+  document.querySelectorAll('#tutDots button').forEach((d, i) => {
+    d.setAttribute('aria-current', i === tutIdx ? 'true' : 'false');
+  });
+  $('#tutPrev').textContent = tutIdx === 0 ? '건너뛰기' : '이전';
+  $('#tutNext').textContent = tutIdx === TUT_LEN - 1 ? '시작하기' : '다음';
+}
+
+function openTut(){
+  tutIdx = 0;
+  updateTut();
+  shut();
+  open('#ovT');
+}
+
+function closeTut(){
+  wr(TUT_KEY, 1);
+  shut();
+}
+
+$('#hb').onclick = () => { closeCapMenu(); openTut(); };
+$('#tutSkipX').onclick = closeTut;
+$('#tutPrev').onclick = () => {
+  if(tutIdx === 0) closeTut();
+  else { tutIdx--; updateTut(); }
+};
+$('#tutNext').onclick = () => {
+  if(tutIdx === TUT_LEN - 1) closeTut();
+  else { tutIdx++; updateTut(); }
+};
+$('#tutDots').onclick = e => {
+  const b = e.target.closest('button[data-i]');
+  if(!b) return;
+  tutIdx = Number(b.dataset.i);
+  updateTut();
+};
+
+// 모바일 좌우 스와이프 지원
+(function initTutSwipe(){
+  const el = $('#tutTrack');
+  if(!el) return;
+  let sx = 0;
+  el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if(Math.abs(dx) < 40) return;
+    if(dx < 0 && tutIdx < TUT_LEN - 1){ tutIdx++; updateTut(); }
+    else if(dx > 0 && tutIdx > 0){ tutIdx--; updateTut(); }
+  }, { passive: true });
+})();
+
+// 맨 처음 접속 시 1회 자동 실행
+if(!rd(TUT_KEY, 0)){
+  setTimeout(openTut, 250);
+}
