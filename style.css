@@ -658,7 +658,7 @@ input:focus{outline:0;border-color:var(--yellow)}
 }
 @media(max-width:520px){
   .world{padding-right:0 !important}
-  .hang .tk{font-size:5.4px}
+  .hang .tk{font-size:5.6px}
   .fab-group{
     gap:8px;
     bottom:max(14px,env(safe-area-inset-bottom));
@@ -674,7 +674,7 @@ input:focus{outline:0;border-color:var(--yellow)}
   }
 }
 @media(max-width:390px){
-  .hang .tk{font-size:5.0px}
+  .hang .tk{font-size:5.2px}
   .fab-group .fab{
     padding:11px 12px;
     font-size:12.5px;
