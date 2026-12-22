@@ -264,7 +264,19 @@ function mm(){
  $('#thl').textContent=best?`${best.dataset.f}층 · NO.${best.dataset.no}`:'';
  $('#snow').classList.toggle('on', curFloor >= 4);
 }
-let tick=0;addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;mm()})},{passive:true});addEventListener('resize',mm);
+let tick=0,mmTimer=0;
+function showMM(){
+  const el=$('.mm');
+  if(!el)return;
+  el.classList.add('show');
+  clearTimeout(mmTimer);
+  mmTimer=setTimeout(()=>el.classList.remove('show'),1600);
+}
+addEventListener('scroll',()=>{
+  showMM();
+  if(!tick)tick=requestAnimationFrame(()=>{tick=0;mm()});
+},{passive:true});
+addEventListener('resize',mm);
 $('#up').onclick=()=>{const t=T.reduce((a,b)=>b.no>a.no?b:a,T[0]);goTo(t&&hang(t.id))};
 $('#dn').onclick=()=>{const t=T.reduce((a,b)=>b.no<a.no?b:a,T[0]);goTo(t&&hang(t.id))};
 
