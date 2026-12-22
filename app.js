@@ -403,9 +403,16 @@ $('#chips').innerHTML=Object.keys(GC).map(g=>`<button type="button" data-g="${g}
 $('#chips').onclick=e=>{const g=e.target.dataset.g;if(g){G=g;pv()}};
 ['gn','ti','rv','nk','wn'].forEach(i=>$('#'+i).addEventListener('input',pv));
 function pv(){
- document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
+document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
  $('#gn').hidden=G!=='직접입력';
- $('#pv').innerHTML=tk({genre:G,gn:$('#gn').value,title:$('#ti').value||'작품 제목',no:editing?T.find(t=>t.id===editing).no:Math.max(0,...T.map(t=>t.no),rd('wt_seq',0))+1,date:editing?T.find(t=>t.id===editing).date:today()});
+ $('#pv').innerHTML=tk({
+   genre:G,
+   gn:$('#gn').value,
+   title:$('#ti').value||'작품 제목',
+   nick:$('#nk').value.trim()||'익명의 관객',
+   no:editing?T.find(t=>t.id===editing).no:Math.max(0,...T.map(t=>t.no),rd('wt_seq',0))+1,
+   date:editing?T.find(t=>t.id===editing).date:today()
+ });
 }
 function openForm(t){
  editing=t?t.id:null;G=t?t.genre:'연극';
